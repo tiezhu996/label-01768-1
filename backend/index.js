@@ -123,9 +123,24 @@ app.get("/api/wallpapers", async (req, res) => {
 // Get Messages
 app.get("/api/messages", async (req, res) => {
     try {
+        const { userId } = req.query;
         // Return latest 50 messages, sorted by time desc
         const messages = await Message.find().sort({ time: -1 }).limit(50);
-        res.json(messages);
+        
+        // Add liked status for current user if userId provided
+        const result = messages.map(msg => {
+            const msgObj = msg.toObject();
+            const likedBy = msgObj.likedBy || [];
+            if (userId) {
+                msgObj.liked = likedBy.includes(userId);
+            } else {
+                msgObj.liked = false;
+            }
+            delete msgObj.likedBy;
+            return msgObj;
+        });
+        
+        res.json(result);
     } catch (err) {
         res.status(500).json({ error: err.message });
     }
@@ -139,19 +154,61 @@ app.post("/api/messages", async (req, res) => {
             return res.status(400).json({ errCode: 1, errMsg: "Content is required" });
         }
         
-        // In a real app, we would use external Content Security API here
-        // For compliance, we keep the check logic but move it to a service layer conceptually
-        // Here we just save it.
-        
         const newMessage = new Message({
             nickname: nickname || "Stranger",
             content,
             time: new Date(),
-            likes: 0
+            likes: 0,
+            likedBy: []
         });
         
         await newMessage.save();
         res.json({ errCode: 0, errMsg: "ok", data: newMessage });
+    } catch (err) {
+        res.status(500).json({ error: err.message });
+    }
+});
+
+// Like/Unlike Message
+app.post("/api/messages/:id/like", async (req, res) => {
+    try {
+        const { id } = req.params;
+        const { userId } = req.body;
+        
+        if (!userId) {
+            return res.status(400).json({ errCode: 1, errMsg: "UserId is required" });
+        }
+        
+        const message = await Message.findById(id);
+        if (!message) {
+            return res.status(404).json({ errCode: 2, errMsg: "Message not found" });
+        }
+        
+        if (!message.likedBy) {
+            message.likedBy = [];
+        }
+        
+        const alreadyLiked = message.likedBy.includes(userId);
+        if (alreadyLiked) {
+            // Unlike
+            message.likedBy = message.likedBy.filter(uid => uid !== userId);
+            message.likes = Math.max(0, message.likes - 1);
+        } else {
+            // Like
+            message.likedBy.push(userId);
+            message.likes += 1;
+        }
+        
+        await message.save();
+        
+        res.json({
+            errCode: 0,
+            errMsg: "ok",
+            data: {
+                likes: message.likes,
+                liked: !alreadyLiked
+            }
+        });
     } catch (err) {
         res.status(500).json({ error: err.message });
     }

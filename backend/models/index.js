@@ -89,7 +89,8 @@ const messageSchema = new mongoose.Schema({
     nickname: String,
     content: String,
     time: { type: Date, default: Date.now },
-    likes: { type: Number, default: 0 }
+    likes: { type: Number, default: 0 },
+    likedBy: [{ type: String }]
 });
 
 module.exports = {

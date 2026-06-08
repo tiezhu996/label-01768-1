@@ -14,7 +14,7 @@
 
   <!-- 留言列表 -->
   <view class="messages-list">
-    <view class="message-item card" wx:for="{{messages}}" wx:key="id">
+    <view class="message-item card" wx:for="{{messages}}" wx:key="_id">
       <view class="msg-header flex-between">
         <view class="msg-user flex-row">
           <view class="msg-avatar">{{item.nickname[0]}}</view>
