@@ -3,7 +3,7 @@ const cors = require("cors");
 const path = require("path");
 const connectDB = require("./db");
 const seedData = require("./seed");
-const { Episode, Character, Scene, News, Quiz, Quote, Wallpaper, Message } = require("./models");
+const { Episode, Character, Scene, News, Quiz, Quote, Wallpaper, Message, Like } = require("./models");
 // axios is needed for real WeChat API calls in future
 const axios = require("axios");
 
@@ -123,8 +123,15 @@ app.get("/api/wallpapers", async (req, res) => {
 // Get Messages
 app.get("/api/messages", async (req, res) => {
     try {
-        // Return latest 50 messages, sorted by time desc
         const messages = await Message.find().sort({ time: -1 }).limit(50);
+        const userId = req.query.userId;
+        if (userId) {
+            const likes = await Like.find({ userId });
+            const likedIds = new Set(likes.map(l => l.messageId.toString()));
+            messages.forEach(m => {
+                m._doc.liked = likedIds.has(m._id.toString());
+            });
+        }
         res.json(messages);
     } catch (err) {
         res.status(500).json({ error: err.message });
@@ -152,6 +159,36 @@ app.post("/api/messages", async (req, res) => {
         
         await newMessage.save();
         res.json({ errCode: 0, errMsg: "ok", data: newMessage });
+    } catch (err) {
+        res.status(500).json({ error: err.message });
+    }
+});
+
+app.post("/api/messages/:id/like", async (req, res) => {
+    try {
+        const { id } = req.params;
+        const { userId } = req.body;
+        if (!userId) {
+            return res.status(400).json({ errCode: 1, errMsg: "userId is required" });
+        }
+
+        const message = await Message.findById(id);
+        if (!message) {
+            return res.status(404).json({ errCode: 1, errMsg: "Message not found" });
+        }
+
+        const existing = await Like.findOne({ messageId: id, userId });
+        if (existing) {
+            await Like.deleteOne({ _id: existing._id });
+            message.likes = Math.max(0, message.likes - 1);
+            await message.save();
+            res.json({ errCode: 0, errMsg: "ok", data: { liked: false, likes: message.likes } });
+        } else {
+            await Like.create({ messageId: id, userId });
+            message.likes += 1;
+            await message.save();
+            res.json({ errCode: 0, errMsg: "ok", data: { liked: true, likes: message.likes } });
+        }
     } catch (err) {
         res.status(500).json({ error: err.message });
     }
