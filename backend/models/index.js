@@ -92,6 +92,15 @@ const messageSchema = new mongoose.Schema({
     likes: { type: Number, default: 0 }
 });
 
+// MessageLike Schema - 记录 userId 与 messageId 的点赞关系
+const messageLikeSchema = new mongoose.Schema({
+    userId: { type: String, required: true, index: true },
+    messageId: { type: mongoose.Schema.Types.ObjectId, required: true, index: true, ref: 'Message' },
+    time: { type: Date, default: Date.now }
+});
+// 同一用户对同一留言只能有一条点赞记录
+messageLikeSchema.index({ userId: 1, messageId: 1 }, { unique: true });
+
 module.exports = {
     Episode: mongoose.model('Episode', episodeSchema),
     Character: mongoose.model('Character', characterSchema),
@@ -100,5 +109,6 @@ module.exports = {
     Quiz: mongoose.model('Quiz', quizSchema),
     Quote: mongoose.model('Quote', quoteSchema),
     Wallpaper: mongoose.model('Wallpaper', wallpaperSchema),
-    Message: mongoose.model('Message', messageSchema)
+    Message: mongoose.model('Message', messageSchema),
+    MessageLike: mongoose.model('MessageLike', messageLikeSchema)
 };

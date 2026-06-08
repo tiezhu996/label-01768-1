@@ -1,5 +1,15 @@
 const BASE_URL = 'http://localhost:8000/api';
 
+// 获取/生成本地匿名用户ID（用于点赞等需要标识身份的操作）
+const getUserId = () => {
+  let userId = wx.getStorageSync('community_user_id');
+  if (!userId) {
+    userId = 'u_' + Date.now().toString(36) + Math.random().toString(36).substr(2, 8);
+    wx.setStorageSync('community_user_id', userId);
+  }
+  return userId;
+};
+
 const request = (url, method = 'GET', data = {}) => {
   return new Promise((resolve, reject) => {
     wx.request({
@@ -29,6 +39,7 @@ const request = (url, method = 'GET', data = {}) => {
 
 module.exports = {
   BASE_URL,
+  getUserId,
   getEpisodes: () => request('/episodes'),
   getCharacters: () => request('/characters'),
   getScenes: () => request('/scenes'),
@@ -38,6 +49,7 @@ module.exports = {
   checkContent: (content) => request('/check-content', 'POST', { content }),
   getWallpapers: () => request('/wallpapers'),
   // Community
-  getMessages: () => request('/messages'),
-  postMessage: (nickname, content) => request('/messages', 'POST', { nickname, content })
+  getMessages: () => request('/messages', 'GET', { userId: getUserId() }),
+  postMessage: (nickname, content) => request('/messages', 'POST', { nickname, content }),
+  likeMessage: (id, liked) => request(`/messages/${id}/like`, 'POST', { liked, userId: getUserId() })
 };

@@ -3,7 +3,7 @@ const cors = require("cors");
 const path = require("path");
 const connectDB = require("./db");
 const seedData = require("./seed");
-const { Episode, Character, Scene, News, Quiz, Quote, Wallpaper, Message } = require("./models");
+const { Episode, Character, Scene, News, Quiz, Quote, Wallpaper, Message, MessageLike } = require("./models");
 // axios is needed for real WeChat API calls in future
 const axios = require("axios");
 
@@ -125,7 +125,31 @@ app.get("/api/messages", async (req, res) => {
     try {
         // Return latest 50 messages, sorted by time desc
         const messages = await Message.find().sort({ time: -1 }).limit(50);
-        res.json(messages);
+
+        // 如果传入了 userId，则附带返回每条留言的 liked 状态
+        const userId = req.query.userId;
+        if (userId) {
+            const ids = messages.map(m => m._id);
+            const likedRecords = await MessageLike.find({
+                userId: userId,
+                messageId: { $in: ids }
+            }).select('messageId');
+            const likedSet = new Set(likedRecords.map(r => String(r.messageId)));
+            const result = messages.map(m => {
+                const obj = m.toObject();
+                obj.liked = likedSet.has(String(m._id));
+                return obj;
+            });
+            return res.json(result);
+        }
+
+        // 未携带 userId 时，liked 默认 false
+        const result = messages.map(m => {
+            const obj = m.toObject();
+            obj.liked = false;
+            return obj;
+        });
+        res.json(result);
     } catch (err) {
         res.status(500).json({ error: err.message });
     }
@@ -152,6 +176,61 @@ app.post("/api/messages", async (req, res) => {
         
         await newMessage.save();
         res.json({ errCode: 0, errMsg: "ok", data: newMessage });
+    } catch (err) {
+        res.status(500).json({ error: err.message });
+    }
+});
+
+// Like Message - 持久化点赞数据（基于 userId + messageId 关系）
+app.post("/api/messages/:id/like", async (req, res) => {
+    try {
+        const { id } = req.params;
+        const { liked, userId } = req.body;
+
+        if (!id) {
+            return res.status(400).json({ errCode: 1, errMsg: "Message id is required" });
+        }
+        // userId 缺失必须返回错误，不能默认加赞
+        if (!userId) {
+            return res.status(400).json({ errCode: 1, errMsg: "userId is required" });
+        }
+        if (typeof liked !== 'boolean') {
+            return res.status(400).json({ errCode: 1, errMsg: "liked must be boolean" });
+        }
+
+        const message = await Message.findById(id);
+        if (!message) {
+            return res.status(404).json({ errCode: 1, errMsg: "Message not found" });
+        }
+
+        if (liked) {
+            // 添加点赞关系；若已存在则不重复加
+            try {
+                await MessageLike.create({ userId, messageId: id });
+                message.likes = (message.likes || 0) + 1;
+                await message.save();
+            } catch (e) {
+                // 唯一索引冲突说明已点赞，幂等处理
+                if (e && e.code !== 11000) throw e;
+            }
+        } else {
+            // 取消点赞：仅当存在关系时才递减计数
+            const removed = await MessageLike.findOneAndDelete({ userId, messageId: id });
+            if (removed) {
+                message.likes = Math.max(0, (message.likes || 0) - 1);
+                await message.save();
+            }
+        }
+
+        res.json({
+            errCode: 0,
+            errMsg: "ok",
+            data: {
+                _id: message._id,
+                likes: message.likes,
+                liked: liked
+            }
+        });
     } catch (err) {
         res.status(500).json({ error: err.message });
     }
