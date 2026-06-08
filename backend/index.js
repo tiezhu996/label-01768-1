@@ -3,7 +3,7 @@ const cors = require("cors");
 const path = require("path");
 const connectDB = require("./db");
 const seedData = require("./seed");
-const { Episode, Character, Scene, News, Quiz, Quote, Wallpaper, Message } = require("./models");
+const { Episode, Character, Scene, News, Quiz, Quote, Wallpaper, Message, Like } = require("./models");
 // axios is needed for real WeChat API calls in future
 const axios = require("axios");
 
@@ -78,7 +78,7 @@ app.get("/api/quiz", async (req, res) => {
 app.get("/api/quotes", async (req, res) => {
     try {
         const quotes = await Quote.find();
-        
+
         // guess.js expects { list: [...], candidateCharacters: [...] }
         const candidateCharacters = [
             { id: 'eleven', name: '十一 (Eleven)' },
@@ -123,11 +123,77 @@ app.get("/api/wallpapers", async (req, res) => {
 // Get Messages
 app.get("/api/messages", async (req, res) => {
     try {
-        // Return latest 50 messages, sorted by time desc
+        const { userId } = req.query;
         const messages = await Message.find().sort({ time: -1 }).limit(50);
-        res.json(messages);
+
+        let likedMessageIds = [];
+        if (userId) {
+            const likes = await Like.find({ userId });
+            likedMessageIds = likes.map(like => like.messageId.toString());
+        }
+
+        const messagesWithLikeStatus = messages.map(msg => ({
+            ...msg.toObject(),
+            liked: likedMessageIds.includes(msg._id.toString())
+        }));
+
+        res.json(messagesWithLikeStatus);
     } catch (err) {
         res.status(500).json({ error: err.message });
+    }
+});
+
+// Toggle Like - 点赞/取消点赞
+app.post("/api/messages/:id/like", async (req, res) => {
+    try {
+        const { id } = req.params;
+        const { userId } = req.body;
+
+        if (!userId) {
+            return res.status(400).json({ errCode: 1, errMsg: "userId is required" });
+        }
+
+        const message = await Message.findById(id);
+        if (!message) {
+            return res.status(404).json({ errCode: 2, errMsg: "Message not found" });
+        }
+
+        const existingLike = await Like.findOne({ userId, messageId: id });
+
+        if (existingLike) {
+            await Like.deleteOne({ _id: existingLike._id });
+            message.likes = Math.max(0, message.likes - 1);
+            await message.save();
+
+            return res.json({
+                errCode: 0,
+                errMsg: "ok",
+                data: {
+                    likes: message.likes,
+                    liked: false
+                }
+            });
+        } else {
+            const newLike = new Like({
+                userId,
+                messageId: id
+            });
+            await newLike.save();
+
+            message.likes = message.likes + 1;
+            await message.save();
+
+            return res.json({
+                errCode: 0,
+                errMsg: "ok",
+                data: {
+                    likes: message.likes,
+                    liked: true
+                }
+            });
+        }
+    } catch (err) {
+        res.status(500).json({ errCode: 3, errMsg: err.message });
     }
 });
 
@@ -138,18 +204,18 @@ app.post("/api/messages", async (req, res) => {
         if (!content) {
             return res.status(400).json({ errCode: 1, errMsg: "Content is required" });
         }
-        
+
         // In a real app, we would use external Content Security API here
         // For compliance, we keep the check logic but move it to a service layer conceptually
         // Here we just save it.
-        
+
         const newMessage = new Message({
             nickname: nickname || "Stranger",
             content,
             time: new Date(),
             likes: 0
         });
-        
+
         await newMessage.save();
         res.json({ errCode: 0, errMsg: "ok", data: newMessage });
     } catch (err) {
@@ -160,31 +226,31 @@ app.post("/api/messages", async (req, res) => {
 
 // Content Safety Check (Enhanced Mock / Placeholder for Real API)
 app.post("/api/check-content", async (req, res) => {
-  const { content } = req.body;
-  if (!content) {
-    return res.status(400).json({ errCode: 1, errMsg: "Content is empty" });
-  }
+    const { content } = req.body;
+    if (!content) {
+        return res.status(400).json({ errCode: 1, errMsg: "Content is empty" });
+    }
 
-  // 1. In a real scenario, get Access Token from WeChat
-  // const token = await getAccessToken();
-  
-  // 2. Call msgSecCheck
-  // const result = await axios.post(`https://api.weixin.qq.com/wxa/msg_sec_check?access_token=${token}`, { content });
+    // 1. In a real scenario, get Access Token from WeChat
+    // const token = await getAccessToken();
 
-  // 3. For this project, we simulate the *structure* of a real check
-  // Mock sensitive words
-  const sensitiveWords = ["敏感词", "暴力", "色情", "赌博"]; 
-  const hasSensitiveWord = sensitiveWords.some((word) =>
-    content.includes(word),
-  );
+    // 2. Call msgSecCheck
+    // const result = await axios.post(`https://api.weixin.qq.com/wxa/msg_sec_check?access_token=${token}`, { content });
 
-  if (hasSensitiveWord) {
-    return res.json({ errCode: 87014, errMsg: "risky content" });
-  }
+    // 3. For this project, we simulate the *structure* of a real check
+    // Mock sensitive words
+    const sensitiveWords = ["敏感词", "暴力", "色情", "赌博"];
+    const hasSensitiveWord = sensitiveWords.some((word) =>
+        content.includes(word),
+    );
 
-  return res.json({ errCode: 0, errMsg: "ok" });
+    if (hasSensitiveWord) {
+        return res.json({ errCode: 87014, errMsg: "risky content" });
+    }
+
+    return res.json({ errCode: 0, errMsg: "ok" });
 });
 
 app.listen(PORT, () => {
-  console.log(`Server running at http://localhost:${PORT}`);
+    console.log(`Server running at http://localhost:${PORT}`);
 });
