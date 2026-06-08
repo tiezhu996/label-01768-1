@@ -1,42 +1,44 @@
 /**
  * community.js - 粉丝社区留言板逻辑
- * 使用本地存储模拟留言数据
  */
 const api = require('../../utils/api.js');
 var util = require('../../utils/util.js');
 var app = getApp();
 
-// 预设的随机昵称列表（模拟不同用户）
 var nicknames = ['霍金斯居民', '逆世界探险家', '十一的粉丝', '达斯汀的帽子', '地狱火成员', '对讲机少年'];
 
 Page({
   data: {
-    messages: [],     // 留言列表
-    inputText: ''     // 输入框内容
+    messages: [],
+    inputText: ''
+  },
+
+  getUserId: function () {
+    var userId = wx.getStorageSync('community_user_id');
+    if (!userId) {
+      userId = 'u_' + Date.now() + '_' + Math.random().toString(36).substr(2, 8);
+      wx.setStorageSync('community_user_id', userId);
+    }
+    return userId;
   },
 
   onLoad: function () {
-    // 加载已有留言（从后端API）
     this.loadMessages();
   },
 
-  // 每次显示页面时刷新留言列表
   onShow: function () {
     this.loadMessages();
   },
 
-  // 加载留言数据
   loadMessages: function () {
+    var that = this;
     wx.showLoading({ title: '加载中...' });
-    api.getMessages().then(messages => {
+    api.getMessages(that.getUserId()).then(messages => {
         wx.hideLoading();
-        // 为每条留言生成显示用的时间字符串
         messages.forEach(function (msg) {
             msg.timeStr = util.formatTime(new Date(msg.time));
-            // 简单处理点赞状态，实际应由后端判断当前用户是否点赞
-            msg.liked = false; 
         });
-        this.setData({ messages: messages });
+        that.setData({ messages: messages });
     }).catch(err => {
         wx.hideLoading();
         console.error('Load messages failed', err);
@@ -44,14 +46,13 @@ Page({
     });
   },
 
-  // 监听输入框内容变化
   onInput: function (e) {
     this.setData({ inputText: e.detail.value });
   },
 
-  // 发表留言
   onPost: function () {
-    var text = this.data.inputText.trim();
+    var that = this;
+    var text = that.data.inputText.trim();
     if (!text) {
       wx.showToast({ title: '请输入内容', icon: 'none' });
       return;
@@ -59,7 +60,6 @@ Page({
 
     wx.showLoading({ title: '正在发送...' });
 
-    // 1. 内容安全检查
     api.checkContent(text).then(res => {
         if (res.errCode !== 0) {
             wx.hideLoading();
@@ -71,18 +71,15 @@ Page({
             return;
         }
 
-        // 2. 检查通过，发送留言
-        // 随机昵称
         const nickname = nicknames[Math.floor(Math.random() * nicknames.length)];
-        
         return api.postMessage(nickname, text);
     }).then(res => {
-        if (!res) return; // checkContent failed handled above
-        
+        if (!res) return;
+
         wx.hideLoading();
         if (res.errCode === 0) {
-            this.setData({ inputText: '' });
-            this.loadMessages(); // Refresh list
+            that.setData({ inputText: '' });
+            that.loadMessages();
             wx.showToast({ title: '发表成功', icon: 'success' });
         } else {
             wx.showToast({ title: '发表失败', icon: 'none' });
@@ -94,16 +91,25 @@ Page({
     });
   },
 
-  // 点赞功能 (暂只在本地更新UI，实际应调用API)
   onLike: function (e) {
+    var that = this;
     var index = e.currentTarget.dataset.index;
-    var messages = this.data.messages;
-    var msg = messages[index];
+    var msg = that.data.messages[index];
 
-    // 切换点赞状态
-    msg.liked = !msg.liked;
-    msg.likes = msg.liked ? msg.likes + 1 : msg.likes - 1;
-
-    this.setData({ messages: messages });
+    api.likeMessage(msg._id, that.getUserId()).then(res => {
+        if (res.errCode === 0) {
+            var key = 'messages[' + index + '].liked';
+            var key2 = 'messages[' + index + '].likes';
+            that.setData({
+                [key]: res.data.liked,
+                [key2]: res.data.likes
+            });
+        } else {
+            wx.showToast({ title: res.errMsg || '操作失败', icon: 'none' });
+        }
+    }).catch(err => {
+        console.error('Like failed', err);
+        wx.showToast({ title: '网络错误', icon: 'none' });
+    });
   }
 });

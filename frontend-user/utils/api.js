@@ -38,6 +38,7 @@ module.exports = {
   checkContent: (content) => request('/check-content', 'POST', { content }),
   getWallpapers: () => request('/wallpapers'),
   // Community
-  getMessages: () => request('/messages'),
-  postMessage: (nickname, content) => request('/messages', 'POST', { nickname, content })
+  getMessages: (userId) => request('/messages' + (userId ? '?userId=' + userId : '')),
+  postMessage: (nickname, content) => request('/messages', 'POST', { nickname, content }),
+  likeMessage: (messageId, userId) => request('/messages/' + messageId + '/like', 'POST', { userId })
 };
