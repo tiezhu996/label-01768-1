@@ -13,28 +13,26 @@ App({
    * 适合做一些启动时的准备工作
    */
   onLaunch: function () {
-    // 打印日志，方便调试时确认小程序已启动
     console.log("怪奇物语小程序已启动");
 
-    // 从本地缓存中读取收藏列表
-    // wx.getStorageSync 是微信提供的同步读取本地缓存的方法
-    // 如果之前没有存过收藏数据，就用空数组 [] 作为默认值
     var favorites = wx.getStorageSync("favorites") || [];
-
-    // 将收藏列表存到全局数据中，这样所有页面都可以访问
     this.globalData.favorites = favorites;
 
-    // 从本地缓存中读取社区留言数据
     var messages = wx.getStorageSync("community_messages") || [];
     this.globalData.communityMessages = messages;
 
-    // 从本地缓存中读取用户获得的徽章数据
     var badges = wx.getStorageSync("user_badges") || [];
     this.globalData.userBadges = badges;
 
-    // 从本地缓存中读取用户积分
     var score = wx.getStorageSync("user_score") || 0;
     this.globalData.userScore = score;
+
+    var userId = wx.getStorageSync("user_id");
+    if (!userId) {
+      userId = 'user_' + Date.now() + '_' + Math.random().toString(36).substr(2, 9);
+      wx.setStorageSync("user_id", userId);
+    }
+    this.globalData.userId = userId;
   },
 
   /**
@@ -43,20 +41,11 @@ App({
    * 在任何页面中，可以通过 getApp().globalData 来访问
    */
   globalData: {
-    // 收藏列表，存储用户收藏的角色、台词、壁纸等
-    // 每个收藏项的格式：{ type: '类型', id: '编号', data: {具体数据} }
     favorites: [],
-
-    // 社区留言列表
     communityMessages: [],
-
-    // 用户获得的虚拟徽章列表
     userBadges: [],
-
-    // 用户积分（通过猜台词等互动获取）
     userScore: 0,
-
-    // 小程序名称
+    userId: '',
     appName: "怪奇物语",
   },
 
