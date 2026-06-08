@@ -1,0 +1,34 @@
+/* character-detail.wxss */
+.hero-section {
+  display: flex; flex-direction: column; align-items: center;
+  padding: 60rpx 40rpx; background: linear-gradient(180deg, #2a0a1a 0%, #0d0d0d 100%);
+}
+.avatar-large {
+  width: 160rpx; height: 160rpx; border-radius: 50%;
+  background: linear-gradient(135deg, #e23636, #b71c1c);
+  color: #fff; font-size: 64rpx; font-weight: bold;
+  display: flex; align-items: center; justify-content: center;
+  margin-bottom: 20rpx; border: 4rpx solid #e23636;
+}
+.char-name { font-size: 40rpx; font-weight: bold; color: #fff; }
+.char-real-name { font-size: 26rpx; color: #aaa; margin-top: 8rpx; }
+.char-actor { font-size: 24rpx; color: #888; margin-top: 8rpx; }
+.status-tag {
+  margin-top: 16rpx; padding: 6rpx 20rpx; border-radius: 20rpx;
+  font-size: 22rpx; background-color: rgba(76,175,80,0.2); color: #4CAF50;
+}
+.status-dead { background-color: rgba(226,54,54,0.2); color: #e23636; }
+.status-coma { background-color: rgba(255,152,0,0.2); color: #FF9800; }
+.desc-text { font-size: 28rpx; color: #ccc; line-height: 1.8; }
+.features-row { display: flex; flex-wrap: wrap; }
+.feature-tag {
+  background-color: rgba(226,54,54,0.15); color: #e23636;
+  padding: 8rpx 20rpx; border-radius: 20rpx; font-size: 24rpx;
+  margin: 6rpx 8rpx 6rpx 0;
+}
+.quote-item { display: flex; align-items: flex-start; }
+.quote-mark { font-size: 48rpx; color: #e23636; line-height: 1; }
+.quote-content { font-size: 30rpx; color: #e0e0e0; line-height: 1.6; flex: 1; padding: 8rpx; }
+.action-row { display: flex; justify-content: flex-end; margin-top: 8rpx; }
+.action-btn { font-size: 24rpx; color: #e23636; padding: 6rpx 16rpx; }
+.bottom-action { padding: 40rpx; text-align: center; }

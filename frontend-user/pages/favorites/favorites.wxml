@@ -1,0 +1,72 @@
+<!-- favorites.wxml - 收藏夹 / 我的页面 -->
+<view class="page-container">
+  <!-- 用户信息区域 -->
+  <view class="user-header">
+    <view class="user-avatar">🔦</view>
+    <text class="user-name">怪奇物语粉丝</text>
+    <view class="user-stats flex-row">
+      <view class="stat-item">
+        <text class="stat-num">{{totalScore}}</text>
+        <text class="stat-label">积分</text>
+      </view>
+      <view class="stat-item">
+        <text class="stat-num">{{badges.length}}</text>
+        <text class="stat-label">徽章</text>
+      </view>
+      <view class="stat-item">
+        <text class="stat-num">{{favorites.length}}</text>
+        <text class="stat-label">收藏</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- 我的徽章 -->
+  <view class="section-title" wx:if="{{badges.length > 0}}">🎖️ 我的徽章</view>
+  <view class="badges-row" wx:if="{{badges.length > 0}}">
+    <view class="badge-item" wx:for="{{badges}}" wx:key="*this">🎖️ {{item}}</view>
+  </view>
+
+  <!-- 功能快捷入口 -->
+  <view class="section-title">功能入口</view>
+  <view class="card">
+    <view class="menu-item" bindtap="goTo" data-url="/pages/quiz/quiz">🎭 角色测试</view>
+    <view class="menu-item" bindtap="goTo" data-url="/pages/guess/guess">💬 台词猜猜猜</view>
+    <view class="menu-item" bindtap="goTo" data-url="/pages/community/community">👥 粉丝社区</view>
+    <view class="menu-item" bindtap="goTo" data-url="/pages/wallpaper/wallpaper">🖼️ 壁纸下载</view>
+    <view class="menu-item" bindtap="goTo" data-url="/pages/guide/guide">🗺️ 观影指南</view>
+  </view>
+
+  <!-- 收藏列表 -->
+  <view class="section-title">❤️ 我的收藏</view>
+
+  <!-- 分类Tab -->
+  <view class="fav-tabs" wx:if="{{favorites.length > 0}}">
+    <view class="fav-tab {{favFilter === 'all' ? 'fav-tab-active' : ''}}" bindtap="onFavFilter" data-type="all">全部</view>
+    <view class="fav-tab {{favFilter === 'character' ? 'fav-tab-active' : ''}}" bindtap="onFavFilter" data-type="character">角色</view>
+    <view class="fav-tab {{favFilter === 'quote' ? 'fav-tab-active' : ''}}" bindtap="onFavFilter" data-type="quote">台词</view>
+    <view class="fav-tab {{favFilter === 'wallpaper' ? 'fav-tab-active' : ''}}" bindtap="onFavFilter" data-type="wallpaper">壁纸</view>
+  </view>
+
+  <!-- 收藏内容 -->
+  <view class="fav-list">
+    <view class="fav-item card" wx:for="{{filteredFavorites}}" wx:key="id">
+      <view class="fav-type tag">{{item.type === 'character' ? '角色' : item.type === 'quote' ? '台词' : '壁纸'}}</view>
+      <text class="fav-name" wx:if="{{item.type === 'character'}}">{{item.data.name}}</text>
+      <text class="fav-name" wx:if="{{item.type === 'quote'}}">"{{item.data.text}}"</text>
+      <text class="fav-sub" wx:if="{{item.type === 'quote'}}">—— {{item.data.speaker}}</text>
+      <text class="fav-name" wx:if="{{item.type === 'wallpaper'}}">{{item.data.title}}</text>
+      <view class="fav-remove" catchtap="onRemoveFav" data-type="{{item.type}}" data-id="{{item.id}}">取消收藏</view>
+    </view>
+  </view>
+
+  <!-- 空状态 -->
+  <view class="empty-state" wx:if="{{favorites.length === 0}}">
+    <text class="empty-icon">❤️</text>
+    <text class="empty-text">还没有收藏内容，去探索吧！</text>
+  </view>
+
+  <!-- 清除数据 -->
+  <view class="clear-section">
+    <view class="clear-btn" bindtap="onClearData">🗑️ 清除所有本地数据</view>
+  </view>
+</view>

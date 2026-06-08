@@ -1,0 +1,57 @@
+{
+  "pages": [
+    "pages/index/index",
+    "pages/episodes/episodes",
+    "pages/character-detail/character-detail",
+    "pages/scenes/scenes",
+    "pages/news/news",
+    "pages/quiz/quiz",
+    "pages/guess/guess",
+    "pages/community/community",
+    "pages/wallpaper/wallpaper",
+    "pages/guide/guide",
+    "pages/favorites/favorites",
+    "pages/quote-generator/quote-generator"
+  ],
+  "window": {
+    "backgroundTextStyle": "dark",
+    "navigationBarBackgroundColor": "#1a0a0a",
+    "navigationBarTitleText": "怪奇物语",
+    "navigationBarTextStyle": "white",
+    "backgroundColor": "#0d0d0d"
+  },
+  "tabBar": {
+    "color": "#888888",
+    "selectedColor": "#e23636",
+    "backgroundColor": "#1a0a0a",
+    "borderStyle": "black",
+    "list": [
+      {
+        "pagePath": "pages/index/index",
+        "text": "首页",
+        "iconPath": "images/icons/home.png",
+        "selectedIconPath": "images/icons/home-active.png"
+      },
+      {
+        "pagePath": "pages/episodes/episodes",
+        "text": "剧集",
+        "iconPath": "images/icons/tv.png",
+        "selectedIconPath": "images/icons/tv-active.png"
+      },
+      {
+        "pagePath": "pages/quiz/quiz",
+        "text": "互动",
+        "iconPath": "images/icons/game.png",
+        "selectedIconPath": "images/icons/game-active.png"
+      },
+      {
+        "pagePath": "pages/favorites/favorites",
+        "text": "我的",
+        "iconPath": "images/icons/user.png",
+        "selectedIconPath": "images/icons/user-active.png"
+      }
+    ]
+  },
+  "sitemapLocation": "sitemap.json",
+  "style": "v2"
+}

@@ -1,0 +1,44 @@
+<!-- scenes.wxml - 经典场景页面 -->
+<view class="page-container">
+  <view class="section-title">标志性场景与元素</view>
+
+  <!-- 分类筛选 -->
+  <view class="filter-bar">
+    <view class="filter-item {{currentFilter === '全部' ? 'filter-active' : ''}}"
+          bindtap="onFilter" data-type="全部">全部</view>
+    <view class="filter-item {{currentFilter === '场景' ? 'filter-active' : ''}}"
+          bindtap="onFilter" data-type="场景">场景</view>
+    <view class="filter-item {{currentFilter === '道具' ? 'filter-active' : ''}}"
+          bindtap="onFilter" data-type="道具">道具</view>
+    <view class="filter-item {{currentFilter === '元素' ? 'filter-active' : ''}}"
+          bindtap="onFilter" data-type="元素">元素</view>
+  </view>
+
+  <!-- 场景卡片列表 -->
+  <view class="scene-card card" wx:for="{{filteredList}}" wx:key="id"
+        bindtap="onToggleDetail" data-index="{{index}}">
+    <view class="scene-header">
+      <text class="scene-category tag">{{item.category}}</text>
+      <text class="scene-name">{{item.name}}</text>
+    </view>
+    <text class="scene-desc">{{item.description}}</text>
+
+    <!-- 展开详情 -->
+    <view class="scene-detail" wx:if="{{expandedIndex === index}}">
+      <view class="divider"></view>
+      <text class="detail-label">出现季数：</text>
+      <text class="detail-value">第{{item.seasons}}季</text>
+      <text class="detail-label" style="margin-top:16rpx;">关键信息：</text>
+      <view class="key-facts">
+        <view class="fact-item" wx:for="{{item.keyFacts}}" wx:for-item="fact" wx:key="*this">
+          <text class="fact-dot">●</text>
+          <text class="fact-text">{{fact}}</text>
+        </view>
+      </view>
+      <text class="detail-label" style="margin-top:16rpx;">相关角色：</text>
+      <text class="detail-value">{{item.relatedCharacters}}</text>
+    </view>
+
+    <view class="expand-hint">{{expandedIndex === index ? '收起 ▲' : '查看详情 ▼'}}</view>
+  </view>
+</view>

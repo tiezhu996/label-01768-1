@@ -1,0 +1,12 @@
+/* news.wxss */
+.page-container { padding-bottom: 40rpx; }
+.news-item { position: relative; }
+.news-title { display: block; font-size: 32rpx; font-weight: bold; color: #fff; margin: 12rpx 0 8rpx; }
+.news-summary { display: block; font-size: 26rpx; color: #999; line-height: 1.5; }
+.news-date { display: block; font-size: 22rpx; color: #666; margin-top: 12rpx; }
+.back-btn { padding: 24rpx; color: #e23636; font-size: 28rpx; }
+.detail-card { margin-top: 0; }
+.detail-title { display: block; font-size: 38rpx; font-weight: bold; color: #fff; margin: 16rpx 0; line-height: 1.4; }
+.detail-date { display: block; font-size: 24rpx; color: #888; }
+.detail-content { display: block; font-size: 28rpx; color: #ccc; line-height: 2; white-space: pre-wrap; }
+.tags-row { display: flex; flex-wrap: wrap; margin-top: 8rpx; }

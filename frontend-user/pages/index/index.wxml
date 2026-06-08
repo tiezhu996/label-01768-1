@@ -1,0 +1,73 @@
+<!--
+  index.wxml - 首页页面模板
+  展示功能入口网格、轮播区域和最新动态摘要
+  
+  WXML 语法说明：
+  - {{变量名}} : 绑定JS中data里的数据
+  - wx:for : 循环渲染列表（类似 for 循环）
+  - wx:key : 循环中每项的唯一标识（提升性能）
+  - bindtap : 绑定点击事件（类似 onclick）
+  - data-xxx : 自定义数据属性，点击时可传递数据
+-->
+
+<!-- 页面滚动容器 -->
+<view class="page-container">
+
+  <!-- ========== 顶部标题区域 ========== -->
+  <view class="header">
+    <!-- 大标题，带红色发光效果 -->
+    <text class="app-title glow-red">怪奇物语</text>
+    <text class="app-subtitle">STRANGER THINGS</text>
+    <text class="app-desc">霍金斯小镇的秘密，等你来探索</text>
+  </view>
+
+  <!-- ========== 功能入口网格 ========== -->
+  <!-- 展示所有功能模块的入口按钮 -->
+  <view class="section-title">探索功能</view>
+  <view class="features-grid">
+    <!-- wx:for 循环渲染功能列表 -->
+    <!-- item 代表当前循环的项 -->
+    <view class="feature-item" 
+          wx:for="{{features}}" 
+          wx:key="id"
+          bindtap="onFeatureTap"
+          data-url="{{item.url}}">
+      <!-- 功能图标（使用 emoji 作为占位） -->
+      <view class="feature-icon">{{item.icon}}</view>
+      <!-- 功能名称 -->
+      <text class="feature-name">{{item.name}}</text>
+      <!-- 功能简介 -->
+      <text class="feature-desc">{{item.desc}}</text>
+    </view>
+  </view>
+
+  <!-- ========== 最新动态区域 ========== -->
+  <view class="section-title">最新动态</view>
+  <view class="news-list">
+    <!-- 循环渲染最新动态列表（只显示前3条） -->
+    <view class="news-item card" 
+          wx:for="{{newsList}}" 
+          wx:key="id"
+          bindtap="onNewsTap"
+          data-id="{{item.id}}">
+      <!-- 动态分类标签 -->
+      <view class="tag">{{item.category}}</view>
+      <!-- 动态标题 -->
+      <text class="news-title">{{item.title}}</text>
+      <!-- 动态摘要 -->
+      <text class="news-summary">{{item.summary}}</text>
+      <!-- 发布日期 -->
+      <text class="news-date">{{item.date}}</text>
+    </view>
+  </view>
+
+  <!-- 查看更多动态按钮 -->
+  <view class="more-btn" bindtap="goToNews">
+    <text>查看全部动态 →</text>
+  </view>
+
+  <!-- ========== 底部装饰 ========== -->
+  <view class="footer">
+    <text class="footer-text">🔦 逆世界的入口就在这里</text>
+  </view>
+</view>

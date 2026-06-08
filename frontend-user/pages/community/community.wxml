@@ -1,0 +1,40 @@
+<!-- community.wxml - 粉丝社区留言板 -->
+<view class="page-container">
+  <view class="section-title">粉丝社区</view>
+
+  <!-- 发表留言区 -->
+  <view class="card post-area">
+    <textarea class="post-input" placeholder="分享你的观剧感受..." value="{{inputText}}"
+              bindinput="onInput" maxlength="200"></textarea>
+    <view class="post-footer flex-between">
+      <text class="char-count">{{inputText.length}}/200</text>
+      <button class="btn-primary post-btn" bindtap="onPost">发表</button>
+    </view>
+  </view>
+
+  <!-- 留言列表 -->
+  <view class="messages-list">
+    <view class="message-item card" wx:for="{{messages}}" wx:key="id">
+      <view class="msg-header flex-between">
+        <view class="msg-user flex-row">
+          <view class="msg-avatar">{{item.nickname[0]}}</view>
+          <text class="msg-nickname">{{item.nickname}}</text>
+        </view>
+        <text class="msg-time">{{item.timeStr}}</text>
+      </view>
+      <text class="msg-content">{{item.content}}</text>
+      <view class="msg-footer flex-between">
+        <view class="like-btn flex-row" bindtap="onLike" data-index="{{index}}">
+          <text>{{item.liked ? '❤️' : '🤍'}}</text>
+          <text class="like-count">{{item.likes}}</text>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 空状态 -->
+  <view class="empty-state" wx:if="{{messages.length === 0}}">
+    <text class="empty-icon">💬</text>
+    <text class="empty-text">还没有留言，快来第一个发表吧！</text>
+  </view>
+</view>

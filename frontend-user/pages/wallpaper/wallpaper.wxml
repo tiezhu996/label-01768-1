@@ -1,0 +1,27 @@
+<!-- wallpaper.wxml - 壁纸下载页面 -->
+<view class="page-container">
+  <view class="section-title">高清壁纸</view>
+  <text class="page-tip">提示：长按壁纸可保存到手机相册</text>
+
+  <!-- 壁纸网格 -->
+  <view class="wallpaper-grid">
+    <view class="wallpaper-item" wx:for="{{wallpapers}}" wx:key="id"
+          bindtap="onPreview" data-index="{{index}}"
+          bindlongpress="onSave" data-index="{{index}}">
+      <!-- 显示真实图片 -->
+      <view class="wallpaper-image-wrapper">
+        <image class="wallpaper-img" src="{{item.thumbnail}}" mode="aspectFill"></image>
+        <view class="wallpaper-info">
+          <text class="wp-title">{{item.title}}</text>
+          <text class="wp-desc">{{item.desc}}</text>
+        </view>
+      </view>
+      <view class="wp-action">
+        <text class="wp-label">{{item.title}}</text>
+        <view class="fav-btn" catchtap="onFavWallpaper" data-index="{{index}}">
+          {{item.favorited ? '❤️' : '🤍'}}
+        </view>
+      </view>
+    </view>
+  </view>
+</view>

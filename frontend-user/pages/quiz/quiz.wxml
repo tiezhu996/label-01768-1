@@ -1,0 +1,59 @@
+<!-- quiz.wxml - 角色测试页面 -->
+<view class="page-container">
+  <!-- 未开始测试时显示开始页 -->
+  <view class="start-page" wx:if="{{!started && !finished}}">
+    <view class="quiz-header">
+      <text class="quiz-title glow-red">角色测试</text>
+      <text class="quiz-subtitle">测测你是《怪奇物语》里的哪个角色？</text>
+      <text class="quiz-desc">回答 {{totalQuestions}} 道趣味问题，找到你的灵魂角色！</text>
+    </view>
+    <button class="btn-primary start-btn" bindtap="onStart">开始测试 🎭</button>
+  </view>
+
+  <!-- 答题中 -->
+  <view class="quiz-body" wx:if="{{started && !finished}}">
+    <!-- 进度条 -->
+    <view class="progress-bar">
+      <view class="progress-fill" style="width: {{(currentIndex + 1) / totalQuestions * 100}}%"></view>
+    </view>
+    <view class="progress-text">第 {{currentIndex + 1}} / {{totalQuestions}} 题</view>
+
+    <!-- 当前题目 -->
+    <view class="question-card card">
+      <text class="question-text">{{currentQuestion.question}}</text>
+      <!-- 选项列表 -->
+      <view class="options-list">
+        <view class="option-item {{selectedOption === index ? 'option-selected' : ''}}"
+              wx:for="{{currentQuestion.options}}" wx:key="text"
+              bindtap="onSelectOption" data-index="{{index}}">
+          <text class="option-letter">{{letters[index]}}</text>
+          <text class="option-text">{{item.text}}</text>
+        </view>
+      </view>
+    </view>
+
+    <!-- 下一题按钮 -->
+    <button class="btn-primary next-btn" wx:if="{{selectedOption >= 0}}" bindtap="onNext">
+      {{currentIndex === totalQuestions - 1 ? '查看结果 ✨' : '下一题 →'}}
+    </button>
+  </view>
+
+  <!-- 测试结果 -->
+  <view class="result-page" wx:if="{{finished}}">
+    <view class="result-header">
+      <text class="result-label">你是……</text>
+      <text class="result-name glow-red">{{result.name}}</text>
+      <text class="result-title">{{result.title}}</text>
+    </view>
+    <view class="card result-card">
+      <text class="result-desc">{{result.description}}</text>
+      <view class="divider"></view>
+      <text class="result-power-label">你的超能力：</text>
+      <text class="result-power">{{result.superpower}}</text>
+    </view>
+    <view class="result-actions">
+      <button class="btn-primary" bindtap="onRestart">再测一次 🔄</button>
+      <button class="btn-secondary" bindtap="onShare" style="margin-top:20rpx;">分享给朋友 📤</button>
+    </view>
+  </view>
+</view>

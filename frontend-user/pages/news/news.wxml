@@ -1,0 +1,30 @@
+<!-- news.wxml - 最新动态页面 -->
+<view class="page-container">
+  <!-- 列表模式：展示所有动态 -->
+  <view wx:if="{{!selectedNews}}">
+    <view class="section-title">最新动态</view>
+    <view class="news-item card" wx:for="{{newsList}}" wx:key="id"
+          bindtap="onNewsTap" data-index="{{index}}">
+      <view class="tag">{{item.category}}</view>
+      <text class="news-title">{{item.title}}</text>
+      <text class="news-summary">{{item.summary}}</text>
+      <text class="news-date">{{item.date}}</text>
+    </view>
+  </view>
+
+  <!-- 详情模式：展示某条动态的详细内容 -->
+  <view wx:if="{{selectedNews}}">
+    <view class="back-btn" bindtap="onBack">← 返回列表</view>
+    <view class="card detail-card">
+      <view class="tag">{{selectedNews.category}}</view>
+      <text class="detail-title">{{selectedNews.title}}</text>
+      <text class="detail-date">{{selectedNews.date}}</text>
+      <view class="divider"></view>
+      <text class="detail-content">{{selectedNews.content}}</text>
+      <view class="divider"></view>
+      <view class="tags-row">
+        <text class="tag" wx:for="{{selectedNews.tags}}" wx:key="*this">{{item}}</text>
+      </view>
+    </view>
+  </view>
+</view>

@@ -1,0 +1,16 @@
+/* community.wxss */
+.page-container { padding-bottom: 40rpx; }
+.post-area { padding: 24rpx; }
+.post-input { width: 100%; height: 160rpx; background-color: rgba(255,255,255,0.05); color: #e0e0e0; border-radius: 12rpx; padding: 16rpx; font-size: 28rpx; box-sizing: border-box; }
+.post-footer { margin-top: 24rpx; }
+.char-count { font-size: 22rpx; color: #666; }
+.post-btn { margin: auto 0 !important;padding: 12rpx 32rpx !important; font-size: 26rpx !important; margin-left: 0; margin-right: 0;}
+.msg-header { margin-bottom: 12rpx; }
+.msg-user { display: flex; align-items: center; }
+.msg-avatar { width: 56rpx; height: 56rpx; border-radius: 50%; background: linear-gradient(135deg, #e23636, #b71c1c); color: #fff; font-size: 24rpx; display: flex; align-items: center; justify-content: center; margin-right: 12rpx; }
+.msg-nickname { font-size: 26rpx; color: #fff; font-weight: bold; }
+.msg-time { font-size: 22rpx; color: #666; }
+.msg-content { font-size: 28rpx; color: #ccc; line-height: 1.6; margin: 8rpx 0; }
+.msg-footer { margin-top: 12rpx; }
+.like-btn { padding: 8rpx 16rpx; }
+.like-count { font-size: 24rpx; color: #888; margin-left: 8rpx; }

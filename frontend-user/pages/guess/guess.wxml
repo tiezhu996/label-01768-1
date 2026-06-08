@@ -1,0 +1,59 @@
+<!-- guess.wxml - 台词猜猜猜游戏页面 -->
+<view class="page-container">
+  <!-- 游戏未开始 -->
+  <view class="start-page" wx:if="{{!gameStarted}}">
+    <text class="game-title glow-red">💬 台词猜猜猜</text>
+    <text class="game-desc">看台词，猜角色！答对越多，积分越高</text>
+    <view class="score-info card" wx:if="{{totalScore > 0}}">
+      <text>当前积分：{{totalScore}} 分</text>
+    </view>
+    <button class="btn-primary" bindtap="onStartGame">开始挑战 🎯</button>
+  </view>
+
+  <!-- 游戏进行中 -->
+  <view class="game-body" wx:if="{{gameStarted && !gameOver}}">
+    <view class="game-status flex-between" style="padding:20rpx 24rpx;">
+      <text class="status-text">第 {{currentRound}}/{{totalRounds}} 题</text>
+      <text class="status-text">得分：{{roundScore}}</text>
+    </view>
+
+    <!-- 台词展示 -->
+    <view class="quote-display card">
+      <text class="big-quote">"{{currentQuote.text}}"</text>
+      <text class="hint-text" wx:if="{{showHint}}">提示：出自第 {{currentQuote.season}} 季</text>
+    </view>
+
+    <!-- 候选角色 -->
+    <view class="candidates-grid" wx:if="{{!answered}}">
+      <view class="candidate-item {{selectedCandidate === item.id ? 'candidate-selected' : ''}}"
+            wx:for="{{candidates}}" wx:key="id"
+            bindtap="onSelectCandidate" data-id="{{item.id}}">
+        {{item.name}}
+      </view>
+    </view>
+
+    <!-- 答题结果 -->
+    <view class="answer-result card" wx:if="{{answered}}">
+      <text class="result-icon">{{isCorrect ? '✅' : '❌'}}</text>
+      <text class="result-text">{{isCorrect ? '答对了！' : '答错了~'}}</text>
+      <text class="correct-answer">正确答案：{{currentQuote.speakerName}}</text>
+      <button class="btn-primary" style="margin-top:24rpx;" bindtap="onNextRound">
+        {{currentRound >= totalRounds ? '查看成绩' : '下一题'}}
+      </button>
+    </view>
+
+    <!-- 提示按钮 -->
+    <view class="hint-btn" wx:if="{{!answered && !showHint}}" bindtap="onShowHint">💡 需要提示？</view>
+  </view>
+
+  <!-- 游戏结束 -->
+  <view class="gameover-page" wx:if="{{gameOver}}">
+    <text class="gameover-title">🏆 挑战结束！</text>
+    <text class="gameover-score">得分：{{roundScore}} / {{totalRounds}}</text>
+    <view class="badges card" wx:if="{{newBadge}}">
+      <text class="badge-text">🎖️ 获得徽章：{{newBadge}}</text>
+    </view>
+    <button class="btn-primary" bindtap="onStartGame" style="width: 80%; margin: 40rpx auto 20rpx;">再来一局</button>
+    <button class="btn-secondary" bindtap="onGoBack" style="width: 80%; margin: 20rpx auto;">返回首页</button>
+  </view>
+</view>

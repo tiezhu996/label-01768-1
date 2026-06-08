@@ -1,0 +1,55 @@
+<!--
+  episodes.wxml - 剧集百科页面
+  按季展示剧情梗概、角色列表、经典台词
+-->
+<view class="page-container">
+  <!-- 季数选择标签栏 -->
+  <view class="tab-bar">
+    <view class="tab-item {{currentSeason === item.id ? 'tab-active' : ''}}"
+          wx:for="{{seasons}}" wx:key="id"
+          bindtap="onTabTap" data-id="{{item.id}}">
+      {{item.title}}
+    </view>
+  </view>
+
+  <!-- 当前季内容 -->
+  <view class="season-content" wx:if="{{currentSeasonData}}">
+    <!-- 基本信息 -->
+    <view class="card">
+      <view class="season-header">
+        <text class="season-title">{{currentSeasonData.title}}</text>
+        <text class="season-year">{{currentSeasonData.year}} · {{currentSeasonData.episodes}}集</text>
+      </view>
+      <!-- 标签 -->
+      <view class="tags-row">
+        <text class="tag" wx:for="{{currentSeasonData.tags}}" wx:key="*this">{{item}}</text>
+      </view>
+    </view>
+
+    <!-- 剧情梗概 -->
+    <view class="section-title">剧情梗概</view>
+    <view class="card">
+      <text class="synopsis-text">{{currentSeasonData.synopsis}}</text>
+    </view>
+
+    <!-- 主要角色 -->
+    <view class="section-title">主要角色</view>
+    <view class="characters-grid">
+      <view class="char-item card" wx:for="{{seasonCharacters}}" wx:key="id"
+            bindtap="onCharacterTap" data-id="{{item.id}}">
+        <view class="char-avatar-placeholder">{{item.name[0]}}</view>
+        <text class="char-name">{{item.name}}</text>
+        <text class="char-actor">{{item.actor}}</text>
+      </view>
+    </view>
+
+    <!-- 经典台词 -->
+    <view class="section-title">经典台词</view>
+    <view class="card" wx:for="{{currentSeasonData.quotes}}" wx:key="text">
+      <view class="quote-item">
+        <text class="quote-text">"{{item.text}}"</text>
+        <text class="quote-speaker">—— {{item.speaker}}</text>
+      </view>
+    </view>
+  </view>
+</view>

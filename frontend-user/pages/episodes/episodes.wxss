@@ -1,0 +1,53 @@
+/* episodes.wxss - 剧集百科页面样式 */
+.page-container { padding-bottom: 40rpx; }
+
+/* Tab栏 */
+.tab-bar {
+  display: flex; background-color: #1a0a0a;
+  padding: 16rpx 0; position: sticky; top: 0; z-index: 10;
+}
+.tab-item {
+  flex: 1; text-align: center; padding: 16rpx 0;
+  color: #888; font-size: 28rpx; position: relative;
+}
+.tab-active {
+  color: #e23636; font-weight: bold;
+}
+.tab-active::after {
+  content: ''; position: absolute; bottom: 0; left: 30%; right: 30%;
+  height: 4rpx; background-color: #e23636; border-radius: 2rpx;
+}
+
+/* 季信息头 */
+.season-header { margin-bottom: 16rpx; }
+.season-title { font-size: 36rpx; font-weight: bold; color: #fff; display: block; }
+.season-year { font-size: 24rpx; color: #888; display: block; margin-top: 8rpx; }
+.tags-row { margin-top: 12rpx; }
+
+/* 剧情梗概 */
+.synopsis-text { font-size: 28rpx; color: #ccc; line-height: 1.8; }
+
+/* 角色网格 */
+.characters-grid {
+  display: flex; flex-wrap: wrap; padding: 0 12rpx;
+}
+.char-item {
+  width: 42%; text-align: center; margin: 8rpx 4%;
+  /* 覆盖全局 .card 的 margin，确保两列布局正确 */
+  padding: 20rpx 12rpx;
+  box-sizing: border-box;
+}
+.char-avatar-placeholder {
+  width: 100rpx; height: 100rpx; border-radius: 50%;
+  background: linear-gradient(135deg, #e23636, #b71c1c);
+  color: #fff; font-size: 40rpx; font-weight: bold;
+  display: flex; align-items: center; justify-content: center;
+  margin: 0 auto 12rpx;
+}
+.char-name { display: block; font-size: 26rpx; color: #fff; font-weight: bold; }
+.char-actor { display: block; font-size: 22rpx; color: #888; margin-top: 4rpx; }
+
+/* 台词 */
+.quote-item { padding: 8rpx 0; }
+.quote-text { display: block; font-size: 30rpx; color: #e0e0e0; font-style: italic; line-height: 1.6; }
+.quote-speaker { display: block; font-size: 24rpx; color: #e23636; margin-top: 8rpx; text-align: right; }

@@ -1,0 +1,36 @@
+/* guide.wxss - 观影指南样式 */
+.page-container { padding-bottom: 60rpx; }
+.timeline { padding: 0 24rpx 0 60rpx; position: relative; }
+.timeline-item { position: relative; padding-bottom: 24rpx; }
+.timeline-dot {
+  position: absolute; left: -48rpx; top: 24rpx;
+  width: 40rpx; height: 40rpx; border-radius: 50%;
+  background-color: #e23636; color: #fff; font-size: 22rpx; font-weight: bold;
+  display: flex; align-items: center; justify-content: center; z-index: 2;
+}
+.timeline-line {
+  position: absolute; left: -30rpx; top: 64rpx; bottom: 0;
+  width: 4rpx; background-color: rgba(226,54,54,0.3);
+}
+.timeline-content { margin-left: 16rpx; }
+.tl-title { display: block; font-size: 34rpx; font-weight: bold; color: #fff; }
+.tl-year { display: block; font-size: 24rpx; color: #888; margin: 6rpx 0 12rpx; }
+.tl-summary { display: block; font-size: 26rpx; color: #aaa; line-height: 1.6; }
+.key-points { margin-top: 16rpx; }
+.kp-item { display: flex; align-items: flex-start; margin: 10rpx 0; }
+.kp-badge {
+  flex-shrink: 0; padding: 4rpx 12rpx; border-radius: 8rpx;
+  font-size: 20rpx; margin-right: 12rpx; margin-top: 4rpx;
+  background-color: rgba(226,54,54,0.1); color: #e23636;
+}
+.kp-badge.highlight { background-color: rgba(255,152,0,0.15); color: #FF9800; }
+.kp-badge.climax { background-color: rgba(233,30,99,0.15); color: #E91E63; }
+.kp-text { font-size: 26rpx; color: #ccc; flex: 1; }
+.tip-item { display: flex; align-items: flex-start; margin: 12rpx 0; }
+.tip-number {
+  width: 40rpx; height: 40rpx; border-radius: 50%;
+  background-color: rgba(226,54,54,0.2); color: #e23636;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 22rpx; font-weight: bold; margin-right: 16rpx; flex-shrink: 0;
+}
+.tip-text { font-size: 26rpx; color: #ccc; flex: 1; line-height: 1.6; }

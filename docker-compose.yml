@@ -1,0 +1,28 @@
+version: "3.8"
+
+services:
+  backend:
+    build: ./backend
+    container_name: stranger-things-backend
+    ports:
+      - "8000:8000"
+    restart: always
+    links:
+      - mongo
+    depends_on:
+      - mongo
+    environment:
+      - MONGO_URI=mongodb://mongo:27017/stranger_things
+    volumes:
+      - ./backend/public:/app/public
+
+  mongo:
+    image: mongo:6.0
+    container_name: stranger-things-mongo
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongo-data:/data/db
+
+volumes:
+  mongo-data:

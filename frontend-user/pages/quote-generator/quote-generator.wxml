@@ -1,0 +1,14 @@
+<view class="container">
+  <view class="header">台词生成器</view>
+  
+  <canvas canvas-id="quoteCanvas" style="width:{{canvasWidth}}px; height:{{canvasHeight}}px; margin: 20rpx auto; border: 1px solid #333;"></canvas>
+  
+  <view class="input-area">
+    <input class="input-text" placeholder="输入你想生成的台词..." bindinput="onInput" maxlength="50"/>
+  </view>
+  
+  <view class="btn-area">
+    <button class="btn-gen" bindtap="onGenerate">生成预览</button>
+    <button class="btn-save" bindtap="onSaveInfo" wx:if="{{imagePath}}">保存到相册</button>
+  </view>
+</view>

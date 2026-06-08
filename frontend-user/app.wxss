@@ -1,0 +1,197 @@
+/**
+ * app.wxss - 全局样式文件
+ * 
+ * 这里定义的样式会应用到所有页面
+ * 采用暗色主题，致敬《怪奇物语》中"逆世界"的黑暗风格
+ * 
+ * 重要概念：
+ * - rpx：微信小程序的响应式单位，会根据屏幕宽度自动缩放
+ *   在 iPhone 6 上，1rpx = 0.5px，所以 750rpx = 屏幕宽度
+ * - page：代表整个页面的根元素
+ */
+
+/* ========== 页面根元素样式 ========== */
+page {
+  /* 设置深色背景，营造怪奇物语的暗黑氛围 */
+  background-color: #0d0d0d;
+  /* 设置文字颜色为浅色，在深色背景上更易阅读 */
+  color: #e0e0e0;
+  /* 设置全局字体 */
+  font-family:
+    -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC",
+    "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+  /* 设置基础字号 */
+  font-size: 28rpx;
+}
+
+/* ========== 通用卡片样式 ========== */
+/* 用于各种内容展示的卡片容器 */
+.card {
+  /* 深灰色背景 */
+  background-color: #1a1a2e;
+  /* 圆角边框，让卡片看起来更柔和 */
+  border-radius: 16rpx;
+  /* 内边距，让内容不贴着边框 */
+  padding: 24rpx;
+  /* 外边距，卡片之间的间隔 */
+  margin: 20rpx 24rpx;
+  /* 阴影效果，让卡片有立体感 */
+  box-shadow: 0 4rpx 12rpx rgba(226, 54, 54, 0.1);
+}
+
+/* ========== 标题样式 ========== */
+/* 页面级别的大标题 */
+.section-title {
+  font-size: 36rpx;
+  font-weight: bold;
+  /* 怪奇物语标志性的红色 */
+  color: #e23636;
+  padding: 20rpx 24rpx;
+  /* 左边加一条红色竖线作为装饰 */
+  border-left: 6rpx solid #e23636;
+  margin: 24rpx;
+}
+
+/* ========== 按钮样式 ========== */
+/* 主要按钮（红色，用于重要操作） */
+.btn-primary {
+  background: linear-gradient(135deg, #e23636, #b71c1c);
+  color: #ffffff;
+  border: none;
+  border-radius: 40rpx;
+  padding: 20rpx 48rpx;
+  font-size: 30rpx;
+  font-weight: bold;
+  text-align: center;
+}
+
+/* 次要按钮（透明背景，红色边框） */
+.btn-secondary {
+  background: transparent;
+  color: #e23636;
+  border: 2rpx solid #e23636;
+  border-radius: 40rpx;
+  padding: 18rpx 48rpx;
+  font-size: 30rpx;
+  font-weight: bold;
+  text-align: center;
+}
+
+/* 按钮按下时的效果 */
+.btn-primary:active,
+.btn-secondary:active {
+  opacity: 0.7;
+  transform: scale(0.98);
+}
+
+/* ========== 标签/徽章样式 ========== */
+.tag {
+  display: inline-block;
+  background-color: rgba(226, 54, 54, 0.2);
+  color: #e23636;
+  padding: 6rpx 16rpx;
+  border-radius: 20rpx;
+  font-size: 22rpx;
+  margin-right: 12rpx;
+}
+
+/* ========== 分割线 ========== */
+.divider {
+  height: 1rpx;
+  background-color: rgba(255, 255, 255, 0.1);
+  margin: 20rpx 0;
+}
+
+/* ========== 空状态提示 ========== */
+/* 当列表为空时显示的提示 */
+.empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 80rpx 40rpx;
+  color: #666666;
+}
+
+.empty-state .empty-icon {
+  font-size: 80rpx;
+  margin-bottom: 20rpx;
+}
+
+.empty-state .empty-text {
+  font-size: 28rpx;
+}
+
+/* ========== 列表项通用样式 ========== */
+.list-item {
+  display: flex;
+  align-items: center;
+  padding: 24rpx;
+  border-bottom: 1rpx solid rgba(255, 255, 255, 0.05);
+}
+
+.list-item:active {
+  background-color: rgba(226, 54, 54, 0.05);
+}
+
+/* ========== 头像/图片圆形样式 ========== */
+.avatar {
+  width: 96rpx;
+  height: 96rpx;
+  border-radius: 50%;
+  border: 2rpx solid #e23636;
+}
+
+/* ========== 加载动画 ========== */
+.loading {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 40rpx;
+  color: #888888;
+  font-size: 26rpx;
+}
+
+/* ========== 红色发光效果（特殊装饰） ========== */
+.glow-red {
+  text-shadow:
+    0 0 10rpx #e23636,
+    0 0 20rpx #e23636,
+    0 0 40rpx #e23636;
+}
+
+/* ========== 逆世界特效背景 ========== */
+.upside-down-bg {
+  background: linear-gradient(180deg, #0d0d0d 0%, #1a0a2e 50%, #0d0d0d 100%);
+}
+
+/* ========== flex 布局辅助类 ========== */
+.flex-row {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+}
+
+.flex-col {
+  display: flex;
+  flex-direction: column;
+}
+
+.flex-center {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.flex-between {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+/* ========== 文字截断（单行省略） ========== */
+.text-ellipsis {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}

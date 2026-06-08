@@ -1,0 +1,37 @@
+<!-- guide.wxml - 观影指南页面 -->
+<view class="page-container">
+  <view class="section-title">🗺️ 观影指南</view>
+
+  <!-- 时间线 -->
+  <view class="timeline">
+    <view class="timeline-item" wx:for="{{timeline}}" wx:key="season">
+      <!-- 时间节点圆点 -->
+      <view class="timeline-dot">{{item.season}}</view>
+      <view class="timeline-line" wx:if="{{index < timeline.length - 1}}"></view>
+
+      <!-- 季信息卡片 -->
+      <view class="timeline-content card">
+        <text class="tl-title">{{item.title}}</text>
+        <text class="tl-year">{{item.year}} · {{item.episodes}}集</text>
+        <text class="tl-summary">{{item.summary}}</text>
+
+        <!-- 关键剧情节点 -->
+        <view class="key-points">
+          <view class="kp-item" wx:for="{{item.keyPoints}}" wx:for-item="kp" wx:key="episode">
+            <view class="kp-badge {{kp.type}}">第{{kp.episode}}集</view>
+            <text class="kp-text">{{kp.text}}</text>
+          </view>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 观看小贴士 -->
+  <view class="section-title">💡 观看小贴士</view>
+  <view class="card">
+    <view class="tip-item" wx:for="{{tips}}" wx:key="*this">
+      <text class="tip-number">{{index + 1}}</text>
+      <text class="tip-text">{{item}}</text>
+    </view>
+  </view>
+</view>

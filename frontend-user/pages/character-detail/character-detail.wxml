@@ -1,0 +1,50 @@
+<!-- character-detail.wxml - 角色详情页 -->
+<view class="page-container" wx:if="{{character}}">
+  <!-- 角色头像和基本信息 -->
+  <view class="hero-section">
+    <view class="avatar-large">{{character.name[0]}}</view>
+    <text class="char-name">{{character.name}}</text>
+    <text class="char-real-name">{{character.realName}}</text>
+    <text class="char-actor">扮演者：{{character.actor}}</text>
+    <view class="status-tag {{character.status === '牺牲' ? 'status-dead' : character.status === '昏迷' ? 'status-coma' : ''}}">
+      {{character.status}}
+    </view>
+  </view>
+
+  <!-- 角色简介 -->
+  <view class="section-title">角色简介</view>
+  <view class="card">
+    <text class="desc-text">{{character.description}}</text>
+  </view>
+
+  <!-- 标志性特征 -->
+  <view class="section-title">标志性特征</view>
+  <view class="card">
+    <view class="features-row">
+      <view class="feature-tag" wx:for="{{character.features}}" wx:key="*this">{{item}}</view>
+    </view>
+  </view>
+
+  <!-- 经典台词 -->
+  <view class="section-title">经典台词</view>
+  <view class="card" wx:for="{{character.quotes}}" wx:key="*this">
+    <view class="quote-item">
+      <text class="quote-mark">"</text>
+      <text class="quote-content">{{item}}</text>
+      <text class="quote-mark">"</text>
+    </view>
+    <!-- 收藏台词按钮 -->
+    <view class="action-row">
+      <view class="action-btn" bindtap="onFavQuote" data-quote="{{item}}">
+        ❤️ 收藏台词
+      </view>
+    </view>
+  </view>
+
+  <!-- 收藏角色按钮 -->
+  <view class="bottom-action">
+    <button class="{{isFavorited ? 'btn-secondary' : 'btn-primary'}}" bindtap="onToggleFav">
+      {{isFavorited ? '❤️ 已收藏' : '🤍 收藏角色'}}
+    </button>
+  </view>
+</view>

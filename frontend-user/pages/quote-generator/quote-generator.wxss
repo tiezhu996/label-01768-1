@@ -1,0 +1,43 @@
+.container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 20rpx;
+  background-color: #0d0d0d;
+  min-height: 100vh;
+}
+
+.header {
+  color: #e23636;
+  font-size: 36rpx;
+  font-weight: bold;
+  margin-bottom: 20rpx;
+}
+
+.input-area {
+  width: 80%;
+  margin: 20rpx 0;
+}
+
+.input-text {
+  background: #1a1a1a;
+  color: #fff;
+  padding: 20rpx;
+  border-radius: 8rpx;
+  border: 1px solid #333;
+}
+
+.btn-area {
+  display: flex;
+  gap: 20rpx;
+}
+
+.btn-gen, .btn-save {
+  background: #e23636;
+  color: #fff;
+  font-size: 28rpx;
+}
+
+.btn-save {
+    background: #333;
+}
