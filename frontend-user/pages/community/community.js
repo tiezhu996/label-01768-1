@@ -33,8 +33,8 @@ Page({
         // 为每条留言生成显示用的时间字符串
         messages.forEach(function (msg) {
             msg.timeStr = util.formatTime(new Date(msg.time));
-            // 简单处理点赞状态，实际应由后端判断当前用户是否点赞
-            msg.liked = false; 
+            // liked 状态由后端按 userId 返回，前端不再写死 false
+            msg.liked = !!msg.liked;
         });
         this.setData({ messages: messages });
     }).catch(err => {
@@ -94,16 +94,40 @@ Page({
     });
   },
 
-  // 点赞功能 (暂只在本地更新UI，实际应调用API)
+  // 点赞功能 - 调用后端接口持久化点赞数据
   onLike: function (e) {
     var index = e.currentTarget.dataset.index;
     var messages = this.data.messages;
     var msg = messages[index];
+    var msgId = msg._id || msg.id;
 
-    // 切换点赞状态
-    msg.liked = !msg.liked;
-    msg.likes = msg.liked ? msg.likes + 1 : msg.likes - 1;
+    if (!msgId) {
+      wx.showToast({ title: '点赞失败', icon: 'none' });
+      return;
+    }
 
-    this.setData({ messages: messages });
+    // 计算切换后的目标状态，发送给后端
+    var targetLiked = !msg.liked;
+
+    api.likeMessage(msgId, targetLiked).then(res => {
+      if (res.errCode === 0) {
+        // 用后端返回的最新 likes 数量更新本地，保证跨设备一致
+        var newLikes = res.data && typeof res.data.likes === 'number'
+          ? res.data.likes
+          : (targetLiked ? msg.likes + 1 : Math.max(0, msg.likes - 1));
+
+        var key = 'messages[' + index + '].liked';
+        var likesKey = 'messages[' + index + '].likes';
+        var update = {};
+        update[key] = targetLiked;
+        update[likesKey] = newLikes;
+        this.setData(update);
+      } else {
+        wx.showToast({ title: '点赞失败', icon: 'none' });
+      }
+    }).catch(err => {
+      console.error('Like failed', err);
+      wx.showToast({ title: '网络错误', icon: 'none' });
+    });
   }
 });
