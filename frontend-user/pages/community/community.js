@@ -25,22 +25,19 @@ Page({
     this.loadMessages();
   },
 
-  // 加载留言数据
   loadMessages: function () {
     wx.showLoading({ title: '加载中...' });
-    api.getMessages().then(messages => {
-        wx.hideLoading();
-        // 为每条留言生成显示用的时间字符串
-        messages.forEach(function (msg) {
-            msg.timeStr = util.formatTime(new Date(msg.time));
-            // 简单处理点赞状态，实际应由后端判断当前用户是否点赞
-            msg.liked = false; 
-        });
-        this.setData({ messages: messages });
+    var userId = app.getUserId();
+    api.getMessages(userId).then(messages => {
+      wx.hideLoading();
+      messages.forEach(function (msg) {
+        msg.timeStr = util.formatTime(new Date(msg.time));
+      });
+      this.setData({ messages: messages });
     }).catch(err => {
-        wx.hideLoading();
-        console.error('Load messages failed', err);
-        wx.showToast({ title: '加载失败', icon: 'none' });
+      wx.hideLoading();
+      console.error('Load messages failed', err);
+      wx.showToast({ title: '加载失败', icon: 'none' });
     });
   },
 
@@ -61,49 +58,68 @@ Page({
 
     // 1. 内容安全检查
     api.checkContent(text).then(res => {
-        if (res.errCode !== 0) {
-            wx.hideLoading();
-            wx.showModal({
-                title: '内容违规',
-                content: '您的留言包含敏感内容，请修改后重试。',
-                showCancel: false
-            });
-            return;
-        }
+      if (res.errCode !== 0) {
+        wx.hideLoading();
+        wx.showModal({
+          title: '内容违规',
+          content: '您的留言包含敏感内容，请修改后重试。',
+          showCancel: false
+        });
+        return;
+      }
 
-        // 2. 检查通过，发送留言
-        // 随机昵称
-        const nickname = nicknames[Math.floor(Math.random() * nicknames.length)];
-        
-        return api.postMessage(nickname, text);
+      // 2. 检查通过，发送留言
+      // 随机昵称
+      const nickname = nicknames[Math.floor(Math.random() * nicknames.length)];
+
+      return api.postMessage(nickname, text);
     }).then(res => {
-        if (!res) return; // checkContent failed handled above
-        
-        wx.hideLoading();
-        if (res.errCode === 0) {
-            this.setData({ inputText: '' });
-            this.loadMessages(); // Refresh list
-            wx.showToast({ title: '发表成功', icon: 'success' });
-        } else {
-            wx.showToast({ title: '发表失败', icon: 'none' });
-        }
+      if (!res) return; // checkContent failed handled above
+
+      wx.hideLoading();
+      if (res.errCode === 0) {
+        this.setData({ inputText: '' });
+        this.loadMessages(); // Refresh list
+        wx.showToast({ title: '发表成功', icon: 'success' });
+      } else {
+        wx.showToast({ title: '发表失败', icon: 'none' });
+      }
     }).catch(err => {
-        wx.hideLoading();
-        console.error('Post failed', err);
-        wx.showToast({ title: '网络错误', icon: 'none' });
+      wx.hideLoading();
+      console.error('Post failed', err);
+      wx.showToast({ title: '网络错误', icon: 'none' });
     });
   },
 
-  // 点赞功能 (暂只在本地更新UI，实际应调用API)
   onLike: function (e) {
     var index = e.currentTarget.dataset.index;
     var messages = this.data.messages;
     var msg = messages[index];
+    var userId = app.getUserId();
 
-    // 切换点赞状态
+    var originalLiked = msg.liked;
+    var originalLikes = msg.likes;
     msg.liked = !msg.liked;
     msg.likes = msg.liked ? msg.likes + 1 : msg.likes - 1;
-
     this.setData({ messages: messages });
+
+    api.toggleLike(msg._id, userId).then(res => {
+      if (res.errCode === 0) {
+        msg.liked = res.data.liked;
+        msg.likes = res.data.likes;
+        this.setData({ messages: messages });
+      } else {
+        msg.liked = originalLiked;
+        msg.likes = originalLikes;
+        this.setData({ messages: messages });
+        wx.showToast({ title: '操作失败', icon: 'none' });
+      }
+    }).catch(err => {
+      console.error('Toggle like failed', err);
+      msg.liked = originalLiked;
+      msg.likes = originalLikes;
+      this.setData({ messages: messages });
+      wx.showToast({ title: '网络错误', icon: 'none' });
+    });
   }
 });

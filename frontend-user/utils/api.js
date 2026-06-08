@@ -18,8 +18,8 @@ const request = (url, method = 'GET', data = {}) => {
       fail: (err) => {
         console.error('API Request Failed:', err);
         wx.showToast({
-            title: '网络请求失败',
-            icon: 'none'
+          title: '网络请求失败',
+          icon: 'none'
         });
         reject(err);
       }
@@ -38,6 +38,7 @@ module.exports = {
   checkContent: (content) => request('/check-content', 'POST', { content }),
   getWallpapers: () => request('/wallpapers'),
   // Community
-  getMessages: () => request('/messages'),
-  postMessage: (nickname, content) => request('/messages', 'POST', { nickname, content })
+  getMessages: (userId) => request(`/messages${userId ? `?userId=${userId}` : ''}`),
+  postMessage: (nickname, content) => request('/messages', 'POST', { nickname, content }),
+  toggleLike: (messageId, userId) => request(`/messages/${messageId}/like`, 'POST', { userId })
 };

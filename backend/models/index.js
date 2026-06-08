@@ -92,6 +92,15 @@ const messageSchema = new mongoose.Schema({
     likes: { type: Number, default: 0 }
 });
 
+// Like Schema - 记录用户点赞关系
+const likeSchema = new mongoose.Schema({
+    userId: String,
+    messageId: { type: mongoose.Schema.Types.ObjectId, ref: 'Message' },
+    time: { type: Date, default: Date.now }
+});
+
+likeSchema.index({ userId: 1, messageId: 1 }, { unique: true });
+
 module.exports = {
     Episode: mongoose.model('Episode', episodeSchema),
     Character: mongoose.model('Character', characterSchema),
@@ -100,5 +109,6 @@ module.exports = {
     Quiz: mongoose.model('Quiz', quizSchema),
     Quote: mongoose.model('Quote', quoteSchema),
     Wallpaper: mongoose.model('Wallpaper', wallpaperSchema),
-    Message: mongoose.model('Message', messageSchema)
+    Message: mongoose.model('Message', messageSchema),
+    Like: mongoose.model('Like', likeSchema)
 };
